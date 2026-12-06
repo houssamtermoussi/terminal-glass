@@ -4,56 +4,56 @@
 
 # Terminal Glass
 
-Thème verre pour [Ptyxis](https://gitlab.gnome.org/chergert/ptyxis), le terminal GNOME. Une petite fenêtre choisit la transparence du fond : de 0 % (opaque) à 100 % (on voit entièrement le bureau derrière).
+A glass theme for [Ptyxis](https://gitlab.gnome.org/chergert/ptyxis), the GNOME terminal. A small window sets the background transparency, from 0% (opaque) to 100% (the desktop behind shows through completely).
 
-Le premier lancement enregistre le profil Ptyxis actuel. **Restaurer** remet la palette, l’opacité et le style d’interface d’avant.
+The first launch saves the current Ptyxis profile. **Restore** puts back the palette, opacity, and interface style from before.
 
-## Prérequis
+## Requirements
 
 - Ptyxis
 - Python 3
-- PyGObject, GTK 4 et libadwaita
+- PyGObject, GTK 4, and libadwaita
 
-Sur Debian ou Ubuntu :
+On Debian or Ubuntu:
 
 ```bash
 sudo apt install ptyxis python3-gi gir1.2-gtk-4.0 gir1.2-adw-1
 ```
 
-## Utilisation
+## Usage
 
-Ouvrir le sélecteur de transparence :
+Open the transparency picker:
 
 ```bash
 python3 glass_terminal.py
 ```
 
-Appliquer une valeur sans ouvrir la fenêtre (0 = opaque, 100 = invisible) :
+Apply a value without opening the window (0 = opaque, 100 = invisible):
 
 ```bash
 python3 glass_terminal.py 35
 ```
 
-Voir le réglage actuel, ou revenir au thème d’avant :
+See the current setting, or go back to the previous theme:
 
 ```bash
 python3 glass_terminal.py --status
 python3 glass_terminal.py --reset
 ```
 
-Le premier lancement installe aussi :
+The first launch also installs:
 
-- un lanceur **Terminal Glass** dans le menu des applications
-- l’icône `glass-bash` dans `~/.local/share/icons`
-- la commande `glass-terminal` dans `~/.local/bin`, si ce dossier existe déjà
+- a **Terminal Glass** launcher in the application menu
+- the `glass-bash` icon in `~/.local/share/icons`
+- the `glass-terminal` command in `~/.local/bin`, if that folder already exists
 
-## Ce qui est modifié
+## What changes
 
-| Élément | Emplacement |
+| Item | Location |
 | --- | --- |
-| Palette `glass` | `~/.local/share/org.gnome.Ptyxis/palettes/glass.palette` |
-| Profil Ptyxis par défaut | opacité et palette, via GSettings |
-| Style d’interface | passé en sombre à l’application du thème |
-| Sauvegarde d’origine | `~/.config/glass-bash/state.json` |
+| `glass` palette | `~/.local/share/org.gnome.Ptyxis/palettes/glass.palette` |
+| Default Ptyxis profile | opacity and palette, via GSettings |
+| Interface style | switched to dark when the theme is applied |
+| Original backup | `~/.config/glass-bash/state.json` |
 
-Les couleurs du thème sont dans [`palettes/glass.palette`](palettes/glass.palette).
+Theme colors live in [`palettes/glass.palette`](palettes/glass.palette).

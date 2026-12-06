@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Terminal Glass : thème verre pour le terminal Ptyxis de ce PC.
+"""Terminal Glass: a glass theme for the Ptyxis terminal on this computer.
 
-Lance la fenêtre pour choisir la transparence :
+Open the window to choose the transparency:
 
     python3 glass_terminal.py
 
-Ou règle la transparence directement (0 = opaque, 100 = invisible) :
+Or set the transparency directly (0 = opaque, 100 = invisible):
 
     python3 glass_terminal.py 35
     python3 glass_terminal.py --reset
@@ -51,7 +51,7 @@ def profile_path(uuid: str) -> str:
 
 def clamp_transparency(value: float) -> float:
     if value < 0 or value > 100:
-        raise GlassError("La transparence doit être entre 0 et 100.")
+        raise GlassError("Transparency must be between 0 and 100.")
     return float(value)
 
 
@@ -64,18 +64,18 @@ def transparency_from_opacity(opacity: float) -> float:
 
 
 class PtyxisGlass:
-    """Installe la palette verre et règle l'opacité du profil Ptyxis."""
+    """Install the glass palette and set the Ptyxis profile opacity."""
 
     def __init__(self) -> None:
         try:
             self.settings = Gio.Settings.new(APP_SCHEMA)
         except GLib.Error as exc:
             raise GlassError(
-                "Ptyxis n'est pas installé, ou ses réglages sont introuvables."
+                "Ptyxis is not installed, or its settings cannot be found."
             ) from exc
         uuid = self.settings.get_string("default-profile-uuid")
         if not uuid:
-            raise GlassError("Ptyxis n'a pas de profil par défaut.")
+            raise GlassError("Ptyxis has no default profile.")
         self.uuid = uuid
         self.profile = self._profile(uuid)
 
@@ -115,7 +115,7 @@ class PtyxisGlass:
 
     def install_palette(self) -> None:
         if not PALETTE_SOURCE.is_file():
-            raise GlassError(f"Palette introuvable : {PALETTE_SOURCE}")
+            raise GlassError(f"Palette not found: {PALETTE_SOURCE}")
         PALETTE_DEST.parent.mkdir(parents=True, exist_ok=True)
         temporary = PALETTE_DEST.with_suffix(".palette.tmp")
         shutil.copyfile(PALETTE_SOURCE, temporary)
@@ -130,8 +130,8 @@ class PtyxisGlass:
             self.settings.set_string("interface-style", "dark")
         self.profile.set_double("opacity", opacity_from_transparency(transparency))
         Gio.Settings.sync()
-        # Ptyxis recharge une palette nouvelle en arrière-plan. On réécrit
-        # l'identifiant juste après, sinon la fenêtre déjà ouverte garde l'ancien thème.
+        # Ptyxis reloads a new palette in the background. Write the identifier
+        # again just after, or an already open window keeps the old theme.
         if switch_theme and ptyxis_is_running():
             self._repeat_palette_selection()
         return self.current()
@@ -151,7 +151,7 @@ class PtyxisGlass:
     def restore(self) -> dict:
         original = self.original()
         if original is None:
-            raise GlassError("Aucun réglage précédent à restaurer.")
+            raise GlassError("No previous settings to restore.")
         uuid = original.get("profile_uuid") or self.uuid
         profile = self._profile(uuid)
         profile.set_string("palette", original["palette"])
@@ -192,7 +192,7 @@ def install_launcher() -> None:
     script = APP_DIR / "glass_terminal.py"
     contents = f"""[Desktop Entry]
 Name=Terminal Glass
-Comment=Choisir la transparence du thème verre de Ptyxis
+Comment=Choose the transparency of the Ptyxis glass theme
 Exec={sys.executable} {script}
 Icon={icon_ref}
 Terminal=false
@@ -264,7 +264,7 @@ class GlassWindow(Adw.ApplicationWindow):
         header.set_title_widget(
             Adw.WindowTitle(
                 title="Terminal Glass",
-                subtitle="Ptyxis · le bureau se voit à travers le fond",
+                subtitle="Ptyxis · the desktop shows through the background",
             )
         )
 
@@ -302,12 +302,12 @@ class GlassWindow(Adw.ApplicationWindow):
 
         presets = Gtk.Box(spacing=8)
         presets.set_homogeneous(True)
-        for label, value in (("Léger 15 %", 15), ("Verre 32 %", 32), ("Fort 55 %", 55)):
+        for label, value in (("Light 15%", 15), ("Glass 32%", 32), ("Strong 55%", 55)):
             button = Gtk.Button(label=label)
             button.connect("clicked", self._on_preset, value)
             presets.append(button)
 
-        self.warning = Gtk.Label(label="Au-delà de 70 %, le texte devient difficile à lire.")
+        self.warning = Gtk.Label(label="Above 70%, text becomes hard to read.")
         self.warning.add_css_class("dim-label")
         self.warning.set_xalign(0)
         self.warning.set_wrap(True)
@@ -317,14 +317,14 @@ class GlassWindow(Adw.ApplicationWindow):
         self.status.set_wrap(True)
         self.status.add_css_class("caption")
 
-        self.apply_button = Gtk.Button(label="Appliquer au terminal")
+        self.apply_button = Gtk.Button(label="Apply to terminal")
         self.apply_button.add_css_class("suggested-action")
         self.apply_button.connect("clicked", self._on_apply)
 
-        self.restore_button = Gtk.Button(label="Restaurer")
+        self.restore_button = Gtk.Button(label="Restore")
         self.restore_button.connect("clicked", self._on_restore)
 
-        self.open_button = Gtk.Button(label="Ouvrir le terminal")
+        self.open_button = Gtk.Button(label="Open terminal")
         self.open_button.connect("clicked", self._on_open)
 
         actions = Gtk.Box(spacing=8)
@@ -410,7 +410,7 @@ class GlassWindow(Adw.ApplicationWindow):
             f'<span font="monospace" foreground="{blue}">Documents</span>'
             f'<span font="monospace" foreground="{fg}">   </span>'
             f'<span font="monospace" foreground="{cyan}">glass-bash</span>'
-            f'<span font="monospace" foreground="{fg}">   Images</span>'
+            f'<span font="monospace" foreground="{fg}">   Pictures</span>'
         )
         self.preview_card.append(top)
         self.preview_card.append(prompt)
@@ -448,10 +448,10 @@ class GlassWindow(Adw.ApplicationWindow):
             .dot-green {{ background: #5eecc4; }}
             """
         )
-        self.percent_label.set_text(f"{transparency:.0f} %")
+        self.percent_label.set_text(f"{transparency:.0f}%")
         self.detail_label.set_text(
-            "0 % garde le fond opaque. "
-            "100 % laisse voir entièrement ce qu'il y a derrière."
+            "0% keeps the background opaque. "
+            "100% shows everything behind it."
         )
         self.warning.set_visible(transparency >= 70)
 
@@ -461,12 +461,12 @@ class GlassWindow(Adw.ApplicationWindow):
         if applied:
             shown = transparency_from_opacity(current["opacity"])
             self.status.set_text(
-                f"Ptyxis utilise le thème verre, à {shown:.0f} % de transparence. "
-                "Le curseur met le terminal à jour tout de suite."
+                f"Ptyxis is using the glass theme at {shown:.0f}% transparency. "
+                "The slider updates the terminal right away."
             )
         else:
             self.status.set_text(
-                "L'aperçu suit le curseur. Ptyxis change quand tu appuies sur Appliquer."
+                "The preview follows the slider. Ptyxis changes when you press Apply."
             )
         self.restore_button.set_sensitive(self.controller.original() is not None)
 
@@ -505,7 +505,7 @@ class GlassWindow(Adw.ApplicationWindow):
             return
         self.live = True
         self._refresh_status()
-        self._toast("Thème verre appliqué. Ouvre un terminal pour le voir.")
+        self._toast("Glass theme applied. Open a terminal to see it.")
 
     def _on_restore(self, _button: Gtk.Button) -> None:
         try:
@@ -516,7 +516,7 @@ class GlassWindow(Adw.ApplicationWindow):
         self.live = False
         self.scale.set_value(transparency_from_opacity(float(original["opacity"])))
         self._refresh_status()
-        self._toast("Ancien thème restauré.")
+        self._toast("Previous theme restored.")
 
     def _on_open(self, _button: Gtk.Button) -> None:
         if not self.live:
@@ -547,60 +547,60 @@ class GlassApplication(Adw.Application):
 def print_status(controller: PtyxisGlass) -> None:
     current = controller.current()
     transparency = transparency_from_opacity(current["opacity"])
-    print(f"Profil : {current['label'] or 'profil par défaut'}")
-    print(f"Palette : {current['palette']}")
-    print(f"Style : {current['interface_style']}")
-    print(f"Transparence : {transparency:.0f} %")
+    print(f"Profile: {current['label'] or 'default profile'}")
+    print(f"Palette: {current['palette']}")
+    print(f"Style: {current['interface_style']}")
+    print(f"Transparency: {transparency:.0f}%")
     original = controller.original()
     if original is None:
-        print("Réglage d'origine : pas encore enregistré")
+        print("Original setting: not saved yet")
     else:
         old = transparency_from_opacity(float(original["opacity"]))
         print(
-            "Réglage d'origine : "
-            f"palette {original['palette']}, transparence {old:.0f} %"
+            "Original setting: "
+            f"palette {original['palette']}, transparency {old:.0f}%"
         )
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Applique un thème verre à Ptyxis et choisit sa transparence."
+        description="Apply a glass theme to Ptyxis and choose its transparency."
     )
     parser.add_argument(
-        "transparence",
+        "transparency",
         nargs="?",
         type=float,
-        help="Transparence de 0 (opaque) à 100 (invisible), sans ouvrir la fenêtre.",
+        help="Transparency from 0 (opaque) to 100 (invisible), without opening the window.",
     )
     parser.add_argument(
         "--reset",
         action="store_true",
-        help="Restaure la palette et la transparence d'avant le thème verre.",
+        help="Restore the palette and transparency from before the glass theme.",
     )
     parser.add_argument(
         "--status",
         action="store_true",
-        help="Affiche le réglage actuel du terminal.",
+        help="Show the current terminal setting.",
     )
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(sys.argv[1:] if argv is None else argv)
-    if args.reset or args.status or args.transparence is not None:
+    if args.reset or args.status or args.transparency is not None:
         try:
             controller = PtyxisGlass()
             if args.reset:
                 original = controller.restore()
                 print(
-                    "Thème restauré : "
-                    f"{original['palette']}, opacité {float(original['opacity']):.2f}."
+                    "Theme restored: "
+                    f"{original['palette']}, opacity {float(original['opacity']):.2f}."
                 )
                 return 0
-            if args.transparence is not None:
-                current = controller.apply(args.transparence, switch_theme=True)
+            if args.transparency is not None:
+                current = controller.apply(args.transparency, switch_theme=True)
                 transparency = transparency_from_opacity(current["opacity"])
-                print(f"Thème verre appliqué à {transparency:.0f} % de transparence.")
+                print(f"Glass theme applied at {transparency:.0f}% transparency.")
                 return 0
             print_status(controller)
             return 0
