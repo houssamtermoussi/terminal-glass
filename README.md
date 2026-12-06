@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="data/glass-bash.svg" alt="Terminal Glass" width="128">
+</p>
+
 # Terminal Glass
 
 Thème verre pour [Ptyxis](https://gitlab.gnome.org/chergert/ptyxis), le terminal GNOME. Une petite fenêtre choisit la transparence du fond : de 0 % (opaque) à 100 % (on voit entièrement le bureau derrière).
