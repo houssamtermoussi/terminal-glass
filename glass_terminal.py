@@ -31,6 +31,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 APP_DIR = Path(__file__).resolve().parent
 PALETTE_SOURCE = APP_DIR / "palettes" / "glass.palette"
 ICON_SOURCE = APP_DIR / "data" / "glass-bash.svg"
+ICON_PNG = APP_DIR / "data" / "glass-bash.png"
 PALETTE_ID = "glass"
 STATE_PATH = Path.home() / ".config" / "glass-bash" / "state.json"
 PALETTE_DEST = (
@@ -167,28 +168,42 @@ def palette_color(section: str, key: str) -> str:
 
 
 def install_launcher() -> None:
-    if not ICON_SOURCE.is_file():
-        return
-    icon_dir = Path.home() / ".local/share/icons/hicolor/scalable/apps"
-    icon_dir.mkdir(parents=True, exist_ok=True)
-    icon_dest = icon_dir / "glass-bash.svg"
-    if not icon_dest.exists() or icon_dest.read_bytes() != ICON_SOURCE.read_bytes():
-        shutil.copyfile(ICON_SOURCE, icon_dest)
+    if ICON_SOURCE.is_file():
+        icon_dir = Path.home() / ".local/share/icons/hicolor/scalable/apps"
+        icon_dir.mkdir(parents=True, exist_ok=True)
+        icon_dest = icon_dir / "glass-bash.svg"
+        if not icon_dest.exists() or icon_dest.read_bytes() != ICON_SOURCE.read_bytes():
+            shutil.copyfile(ICON_SOURCE, icon_dest)
 
+    for size in (48, 64, 128, 256, 512):
+        sized = APP_DIR / "data" / "icons" / f"{size}x{size}" / "glass-bash.png"
+        if not sized.is_file():
+            continue
+        dest_dir = Path.home() / ".local/share/icons/hicolor" / f"{size}x{size}" / "apps"
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        dest = dest_dir / "glass-bash.png"
+        if not dest.exists() or dest.read_bytes() != sized.read_bytes():
+            shutil.copyfile(sized, dest)
+
+    icon_ref = ICON_PNG if ICON_PNG.is_file() else "glass-bash"
     apps_dir = Path.home() / ".local/share/applications"
     apps_dir.mkdir(parents=True, exist_ok=True)
-    desktop = apps_dir / "glass-bash.desktop"
+    desktop = apps_dir / "app.glassbash.Terminal.desktop"
     script = APP_DIR / "glass_terminal.py"
     contents = f"""[Desktop Entry]
 Name=Terminal verre
 Comment=Choisir la transparence du thème verre de Ptyxis
 Exec={sys.executable} {script}
-Icon=glass-bash
+Icon={icon_ref}
 Terminal=false
 Type=Application
-Categories=Utility;Settings;
+Categories=Utility;
 StartupNotify=true
+StartupWMClass=app.glassbash.Terminal
 """
+    old_desktop = apps_dir / "glass-bash.desktop"
+    if old_desktop.exists():
+        old_desktop.unlink()
     if not desktop.exists() or desktop.read_text(encoding="utf-8") != contents:
         desktop.write_text(contents, encoding="utf-8")
         subprocess.run(
