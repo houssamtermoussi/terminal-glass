@@ -1,4 +1,4 @@
-# glass-bash
+# Terminal Glass
 
 Thème verre pour [Ptyxis](https://gitlab.gnome.org/chergert/ptyxis), le terminal GNOME. Une petite fenêtre choisit la transparence du fond : de 0 % (opaque) à 100 % (on voit entièrement le bureau derrière).
 
@@ -39,7 +39,7 @@ python3 glass_terminal.py --reset
 
 Le premier lancement installe aussi :
 
-- un lanceur **Terminal verre** dans le menu des applications
+- un lanceur **Terminal Glass** dans le menu des applications
 - l’icône `glass-bash` dans `~/.local/share/icons`
 - la commande `glass-terminal` dans `~/.local/bin`, si ce dossier existe déjà
 

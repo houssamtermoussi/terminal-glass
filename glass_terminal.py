@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Thème verre pour le terminal Ptyxis de ce PC.
+"""Terminal Glass : thème verre pour le terminal Ptyxis de ce PC.
 
 Lance la fenêtre pour choisir la transparence :
 
@@ -191,7 +191,7 @@ def install_launcher() -> None:
     desktop = apps_dir / "app.glassbash.Terminal.desktop"
     script = APP_DIR / "glass_terminal.py"
     contents = f"""[Desktop Entry]
-Name=Terminal verre
+Name=Terminal Glass
 Comment=Choisir la transparence du thème verre de Ptyxis
 Exec={sys.executable} {script}
 Icon={icon_ref}
@@ -245,7 +245,7 @@ def open_terminal() -> None:
 
 class GlassWindow(Adw.ApplicationWindow):
     def __init__(self, app: Adw.Application, controller: PtyxisGlass) -> None:
-        super().__init__(application=app, title="Terminal verre")
+        super().__init__(application=app, title="Terminal Glass")
         self.controller = controller
         self.live = False
         self._ready = False
@@ -263,7 +263,7 @@ class GlassWindow(Adw.ApplicationWindow):
         header = Adw.HeaderBar()
         header.set_title_widget(
             Adw.WindowTitle(
-                title="Terminal verre",
+                title="Terminal Glass",
                 subtitle="Ptyxis · le bureau se voit à travers le fond",
             )
         )
